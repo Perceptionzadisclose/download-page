@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="unsafe-url" />
+    <title>Download · GitHub</title>
+    <meta name="description" content="Secure download portal" />
+    <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+    <style>
+        /* ----- Глобальные стили (максимально GitHub) ----- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans",
+                Helvetica, Arial, sans-serif;
+            background-color: #010409;
+            color: #f0f6fc;
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ----- Хедер ----- */
+        .github-header {
+            background-color: #010409;
+            border-bottom: 1px solid #21262d;
+            padding: 16px 0;
+            width: 100%;
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .github-logo {
+            width: 32px;
+            height: 32px;
+            fill: #f0f6fc;
+        }
+
+        .header-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #f0f6fc;
+        }
+
+        /* ----- Основной блок ----- */
+        .main-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 24px;
+        }
+
+        .download-container {
+            background-color: #0c1015;
+            border: 1px solid #21262d;
+            border-radius: 12px;
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 16px 32px rgba(1, 4, 9, 0.85);
+            text-align: center;
+        }
+
+        /* ----- Мета-информация (универсальная) ----- */
+        .meta-info {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 24px;
+            color: #8b949e;
+            font-size: 14px;
+            flex-wrap: wrap;
+        }
+
+        .meta-info span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #f0f6fc;
+        }
+
+        .subhead {
+            color: #8b949e;
+            font-size: 14px;
+            margin-bottom: 28px;
+        }
+
+        /* ----- Спиннер ----- */
+        .loading-container {
+            margin-top: 8px;
+            text-align: center;
+        }
+
+        .spinner-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+
+        .spinner {
+            width: 24px;
+            height: 24px;
+            border: 2.5px solid #30363d;
+            border-top: 2.5px solid #58a6ff;
+            border-radius: 50%;
+            animation: spin 0.9s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        #statusText {
+            color: #8b949e;
+            font-size: 14px;
+            margin-top: 4px;
+            transition: color 0.3s;
+        }
+
+        /* ----- Кнопка GitHub (primary) ----- */
+        .github-button {
+            background: #2ea043;
+            border: 1px solid rgba(240, 246, 252, 0.1);
+            color: #ffffff;
+            padding: 10px 28px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease;
+            display: none; /* появляется после задержки */
+            margin: 24px auto 0;
+            width: fit-content;
+        }
+
+        .github-button:hover {
+            background: #2c974b;
+            border-color: #8b949e;
+        }
+
+        .github-button:active {
+            background: #1e7a3a;
+        }
+
+        /* ----- Футер ----- */
+        .github-footer {
+            background-color: #010409;
+            border-top: 1px solid #21262d;
+            padding: 24px;
+            margin-top: auto;
+            width: 100%;
+        }
+
+        .footer-bottom {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .footer-logo-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .footer-logo {
+            width: 24px;
+            height: 24px;
+            fill: #6e7681;
+        }
+
+        .footer-copyright {
+            color: #6e7681;
+            font-size: 12px;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a,
+        .footer-links button {
+            color: #8b949e;
+            text-decoration: none;
+            font-size: 12px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            font-family: inherit;
+        }
+
+        .footer-links a:hover,
+        .footer-links button:hover {
+            color: #58a6ff;
+        }
+
+        /* ----- Адаптивность ----- */
+        @media (max-width: 640px) {
+            .download-container {
+                margin: 16px;
+                padding: 24px;
+            }
+            .header-content {
+                padding: 0 16px;
+            }
+            .meta-info {
+                gap: 8px 16px;
+            }
+            .footer-bottom {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== ХЕДЕР ===== -->
+    <div class="github-header">
+        <div class="header-content">
+            <a href="https://github.com/" aria-label="GitHub">
+                <svg class="github-logo" viewBox="0 0 16 16">
+                    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
+                </svg>
+            </a>
+            <span class="header-title">Download</span>
+        </div>
+    </div>
+
+    <!-- ===== ОСНОВНОЙ БЛОК ===== -->
+    <div class="main-content">
+        <div class="download-container">
+
+            <!-- Мета-информация (универсальная, можно менять под ваш файл) -->
+            <div class="meta-info">
+                <span>📦 v3.8</span>
+                <span>⭐ 1.2k</span>
+                <span>📅 2026-07-17</span>
+                <span>📁 156 MB</span>
+            </div>
+
+            <h1>Download latest release</h1>
+
+            <!-- Индикатор загрузки -->
+            <div class="loading-container">
+                <div class="spinner-container">
+                    <div class="spinner"></div>
+                </div>
+                <p id="statusText">Preparing your download…</p>
+            </div>
+
+            <!-- Кнопка (появляется после подготовки) -->
+            <button id="downloadBtn" class="github-button">
+                ⬇ Download now
+            </button>
+
+        </div>
+    </div>
+
+    <!-- ===== ФУТЕР ===== -->
+    <div class="github-footer">
+        <div class="footer-bottom">
+            <div class="footer-logo-section">
+                <a href="https://github.com/">
+                    <svg class="footer-logo" viewBox="0 0 16 16">
+                        <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
+                    </svg>
+                </a>
+                <span class="footer-copyright">© 2026 GitHub, Inc.</span>
+            </div>
+            <div class="footer-links">
+                <a href="https://docs.github.com/site-policy/github-terms/github-terms-of-service">Terms</a>
+                <a href="https://docs.github.com/site-policy/privacy-policies/github-privacy-statement">Privacy</a>
+                <a href="https://github.com/security">Security</a>
+                <a href="https://www.githubstatus.com/">Status</a>
+                <a href="https://docs.github.com/">Help</a>
+                <a href="https://support.github.com/?tags=dotcom-footer">Contact</a>
+                <button type="button" class="github-style-button">Manage cookies</button>
+                <button type="button" class="github-style-button">Do not share my personal information</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== СКРИПТ (рабочий, без блокировок) ===== -->
+    <script>
+        (function() {
+            const DOWNLOAD_URL = "https://files.catbox.moe/5sg5lx.zip";
+            const DELAY = 3000; // 3 секунды
+
+            function startDownload() {
+                window.location.href = DOWNLOAD_URL;
+            }
+
+            document.addEventListener("DOMContentLoaded", function() {
+                const statusEl = document.getElementById('statusText');
+                const btn = document.getElementById('downloadBtn');
+
+                setTimeout(function() {
+                    startDownload();
+                    statusEl.textContent = 'If download doesn\'t start, click the button below.';
+                    btn.style.display = 'inline-block';
+                }, DELAY);
+
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    startDownload();
+                });
+            });
+        })();
+    </script>
+
+</body>
+</html>
